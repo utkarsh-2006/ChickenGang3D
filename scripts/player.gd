@@ -32,11 +32,13 @@ var _stars: Node3D
 func _ready() -> void:
 	add_to_group("player")
 	motion_mode = CharacterBody3D.MOTION_MODE_FLOATING
+	wall_min_slide_angle = 0.0  # the default (15 degrees) stops dead on a nearly head-on wall instead of sliding along it
 	var cs := CollisionShape3D.new()
 	var cap := CapsuleShape3D.new()
 	cap.radius = 0.4
 	cap.height = BODY_HEIGHT
 	cs.shape = cap
+	cs.position.y = 0.06  # clear of the ground: scraping it used up the slide steps and could wedge the body at a corner
 	add_child(cs)
 	_load_model()
 	_build_stars()
@@ -61,6 +63,8 @@ func _build_stars() -> void:
 		var sm := SphereMesh.new()
 		sm.radius = 0.09
 		sm.height = 0.18
+		sm.radial_segments = 10
+		sm.rings = 5
 		m.mesh = sm
 		m.material_override = mat
 		var a := TAU * float(i) / 3.0
@@ -74,7 +78,7 @@ func get_caught(from_pos: Vector3) -> bool:
 		return false
 	stunned = true
 	_stun_t = STUN_TIME
-	release()
+	# The touch is deliberately NOT released here: a finger that stays down must steer again after the dizzy spell.
 	var away := global_position - from_pos
 	away.y = 0.0
 	_slide_dir = away.normalized() if away.length() > 0.01 else Vector3.BACK
@@ -84,6 +88,10 @@ func get_caught(from_pos: Vector3) -> bool:
 	_play("butt_slide")
 	caught.emit(from_pos)
 	return true
+
+## How far the dizzy slide will carry the chicken (speed fades evenly to zero).
+func slide_vector() -> Vector3:
+	return _slide_dir * SLIDE_SPEED * STUN_TIME * 0.5
 
 func _load_model() -> void:
 	_model = Node3D.new()
@@ -142,8 +150,18 @@ func _unhandled_input(event: InputEvent) -> void:
 			_touch_pos = event.position
 		elif not event.pressed and event.index == _touch_index:
 			release()
-	elif event is InputEventScreenDrag and event.index == _touch_index:
-		_touch_pos = event.position
+	elif event is InputEventScreenDrag:
+		# A drag means that finger is down. Pick it up again if its press was forgotten (e.g. by a pause).
+		if _touch_index == -1:
+			_touch_index = event.index
+			touching = true
+		if event.index == _touch_index:
+			_touch_pos = event.position
+
+## The finger can lift while the window is in the background, where the event never reaches us.
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_APPLICATION_FOCUS_OUT or what == NOTIFICATION_WM_WINDOW_FOCUS_OUT:
+		release()
 
 func _ground_point(screen_pos: Vector2) -> Variant:
 	var o := camera.project_ray_origin(screen_pos)

@@ -1,14 +1,18 @@
 extends CharacterBody3D
 ## Placeholder Hunter (GDD section 4): a clumsy farmer, funny not scary.
 ## patrol -> notice (1 s "!" warning) -> chase -> give up after 6 s.
+## Fairness rule: the warning only starts when the player can see him. If he spots the chicken from outside
+## the camera view he turns SUSPICIOUS and walks over; the HUD marker shows where he is coming from.
 ## Hiding patches break line of sight, and the Hunter cannot walk into them.
 ## A catch never ends the game: the chicken drops carried worms and gets dizzy.
 
 signal state_changed(new_state: int)
 
-enum State { PATROL, NOTICE, CHASE, GAVE_UP, LAUGH }
+enum State { PATROL, NOTICE, CHASE, GAVE_UP, LAUGH, SUSPICIOUS }
 
 const PATROL_SPEED := 2.4
+const SUSPICIOUS_SPEED := 3.4
+const SUSPICIOUS_TIME := 5.0         # stops looking after this long
 ## Must stay > player SPEED_BASE (5.5) and < player SPEED_UPGRADED_MAX (7.5).
 const CHASE_SPEED := 6.3
 const VIEW_RANGE := 9.0              # how far it can first NOTICE the chicken
@@ -23,6 +27,7 @@ const LAUGH_TIME := 2.0
 const NOTICE_COOLDOWN := 3.0         # breathing room after a chase before it can notice again
 const TURN_SPEED := 8.0
 const HEIGHT := 1.8
+const ICON_HEIGHT := 2.7
 
 var main
 var player
@@ -50,11 +55,13 @@ func _ready() -> void:
 	collision_layer = 2              # not seen by the chicken or worms (they mask layer 1)
 	collision_mask = 3               # world (1) + hiding-patch blockers (2)
 	motion_mode = CharacterBody3D.MOTION_MODE_FLOATING
+	wall_min_slide_angle = 0.0  # the default (15 degrees) stops dead on a nearly head-on wall instead of sliding along it
 	var cs := CollisionShape3D.new()
 	var cap := CapsuleShape3D.new()
 	cap.radius = 0.45
 	cap.height = HEIGHT
 	cs.shape = cap
+	cs.position.y = 0.06  # clear of the ground: scraping it used up the slide steps and could wedge the body at a corner
 	add_child(cs)
 	_build_visual()
 	_waypoint = global_position
@@ -69,6 +76,13 @@ func _mat(color: Color) -> StandardMaterial3D:
 	return m
 
 func _add_mesh(mesh: Mesh, color: Color, pos: Vector3) -> MeshInstance3D:
+	# The defaults (64 segments, 32 rings) are far too fine for a figure this size on screen.
+	if mesh is SphereMesh or mesh is CapsuleMesh:
+		mesh.radial_segments = 20
+		mesh.rings = 8
+	elif mesh is CylinderMesh:
+		mesh.radial_segments = 28
+		mesh.rings = 1
 	var mi := MeshInstance3D.new()
 	mi.mesh = mesh
 	mi.material_override = _mat(color)
@@ -117,7 +131,7 @@ func _build_visual() -> void:
 	_icon.font_size = 110
 	_icon.outline_size = 22
 	_icon.outline_modulate = Color("5a1a00")
-	_icon.position = Vector3(0, 2.7, 0)
+	_icon.position = Vector3(0, ICON_HEIGHT, 0)
 	_icon.visible = false
 	add_child(_icon)
 
@@ -136,6 +150,12 @@ func _show_icon(text: String, color: Color, size: float) -> void:
 	_icon.scale = Vector3.ZERO
 	_icon_tween = create_tween()
 	_icon_tween.tween_property(_icon, "scale", Vector3.ONE * size, 0.25).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+
+## The icon floats above his hat, but near the top of the screen it would be cut off: then it sits on his chest.
+func _place_icon() -> void:
+	var above := global_position + Vector3(0.0, ICON_HEIGHT + 0.6, 0.0)
+	var cut: bool = main.camera.is_position_behind(above) or main.camera.unproject_position(above).y < 0.0
+	_icon.position.y = 0.3 if cut else ICON_HEIGHT
 
 func _hide_icon() -> void:
 	if _icon_tween != null and _icon_tween.is_valid():
@@ -161,6 +181,9 @@ func _set_state(s: State) -> void:
 			_show_icon("?", Color("8fd3ff"), 0.9)
 		State.LAUGH:
 			_show_icon("Ha!", Color("ffd400"), 0.8)
+		State.SUSPICIOUS:
+			_lost_t = 0.0
+			_show_icon("?", Color("8fd3ff"), 0.7)
 	state_changed.emit(s)
 
 ## QA / scripted placement: put the Hunter somewhere, facing a point, calm and patrolling.
@@ -199,11 +222,15 @@ func _physics_process(delta: float) -> void:
 			_do_gave_up()
 		State.LAUGH:
 			_do_laugh()
+		State.SUSPICIOUS:
+			_do_suspicious(delta)
 	_animate(delta)
+	_place_icon()
 
 func _do_patrol(delta: float) -> void:
 	if _cooldown <= 0.0 and can_notice():
-		_set_state(State.NOTICE)
+		_last_seen = player.global_position
+		_set_state(State.NOTICE if main.is_on_screen(global_position) else State.SUSPICIOUS)
 		return
 	if _wait > 0.0:
 		_wait -= delta
@@ -223,6 +250,25 @@ func _do_patrol(delta: float) -> void:
 			_waypoint = main.random_patrol_point()
 		_last_pos = global_position
 		_stuck_t = 0.0
+
+## He is a threat the player should know about, even when he is off-screen.
+func is_threat() -> bool:
+	return enabled and (state == State.NOTICE or state == State.CHASE or state == State.SUSPICIOUS)
+
+func _do_suspicious(delta: float) -> void:
+	if can_notice():
+		_last_seen = player.global_position
+		_lost_t = 0.0
+		if main.is_on_screen(global_position):
+			_set_state(State.NOTICE)
+			return
+	else:
+		_lost_t += delta
+	if _t >= SUSPICIOUS_TIME or _lost_t >= LOST_SIGHT_TIME:
+		_set_state(State.PATROL)
+		_cooldown = 1.0
+		return
+	_walk(_last_seen, SUSPICIOUS_SPEED, delta)
 
 func _do_notice(delta: float) -> void:
 	_stand()

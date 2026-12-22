@@ -1,0 +1,209 @@
+[gd_scene load_steps=20 format=3]
+
+[ext_resource type="Script" path="res://scripts/barn_yard.gd" id="s"]
+[ext_resource type="PackedScene" path="res://assets/models/buildings/SM_Barn.glb" id="m0"]
+[ext_resource type="PackedScene" path="res://assets/models/buildings/SM_Barrel.glb" id="m1"]
+[ext_resource type="PackedScene" path="res://assets/models/buildings/SM_Coop.glb" id="m2"]
+[ext_resource type="PackedScene" path="res://assets/models/buildings/SM_Crate.glb" id="m3"]
+[ext_resource type="PackedScene" path="res://assets/models/buildings/SM_FencePost.glb" id="m4"]
+[ext_resource type="PackedScene" path="res://assets/models/buildings/SM_Fence_A.glb" id="m5"]
+[ext_resource type="PackedScene" path="res://assets/models/buildings/SM_Fence_B.glb" id="m6"]
+[ext_resource type="PackedScene" path="res://assets/models/buildings/SM_HayBale.glb" id="m7"]
+[ext_resource type="PackedScene" path="res://assets/models/buildings/SM_Trough.glb" id="m8"]
+[ext_resource type="PackedScene" path="res://assets/models/characters/SK_Sheep.glb" id="m9"]
+
+[sub_resource type="BoxShape3D" id="b0"]
+size = Vector3(0.8, 0.75, 0.8)
+
+[sub_resource type="BoxShape3D" id="b1"]
+size = Vector3(0.8, 0.95, 0.8)
+
+[sub_resource type="BoxShape3D" id="b2"]
+size = Vector3(1.3, 0.8, 0.9)
+
+[sub_resource type="BoxShape3D" id="b3"]
+size = Vector3(2.9, 3, 2.3)
+
+[sub_resource type="BoxShape3D" id="b4"]
+size = Vector3(3.8, 0.5, 5.8)
+
+[sub_resource type="BoxShape3D" id="b5"]
+size = Vector3(4.2, 0.95, 0.3)
+
+[sub_resource type="BoxShape3D" id="b6"]
+size = Vector3(6.2, 0.95, 0.3)
+
+[sub_resource type="BoxShape3D" id="b7"]
+size = Vector3(10, 5, 9)
+
+[node name="BarnYard" type="Node3D"]
+script = ExtResource("s")
+
+[node name="Barn" parent="." instance=ExtResource("m0")]
+transform = Transform3D(1.00000, 0, 0.00000, 0, 1.0, 0, -0.00000, 0, 1.00000, 0.000, 0, -12.800)
+
+[node name="BarnBody" type="StaticBody3D" parent="."]
+transform = Transform3D(1.00000, 0, 0.00000, 0, 1, 0, -0.00000, 0, 1.00000, 0.000, 0, -12.800)
+
+[node name="Shape" type="CollisionShape3D" parent="BarnBody"]
+transform = Transform3D(1.00000, 0, 0.00000, 0, 1, 0, -0.00000, 0, 1.00000, 0.000, 2.5, -1.000)
+shape = SubResource("b7")
+
+[node name="Coop" parent="." instance=ExtResource("m2")]
+transform = Transform3D(0.84805, 0, 0.52992, 0, 1.0, 0, -0.52992, 0, 0.84805, -7.300, 0, -7.600)
+
+[node name="CoopBody" type="StaticBody3D" parent="."]
+transform = Transform3D(0.84805, 0, 0.52992, 0, 1, 0, -0.52992, 0, 0.84805, -7.300, 0, -7.600)
+
+[node name="Shape" type="CollisionShape3D" parent="CoopBody"]
+transform = Transform3D(1.00000, 0, 0.00000, 0, 1, 0, -0.00000, 0, 1.00000, 0.000, 1.5, 0.000)
+shape = SubResource("b3")
+
+[node name="BarrelA" parent="." instance=ExtResource("m1")]
+transform = Transform3D(0.93969, 0, 0.34202, 0, 1.0, 0, -0.34202, 0, 0.93969, -4.100, 0, -8.550)
+
+[node name="BarrelABody" type="StaticBody3D" parent="."]
+transform = Transform3D(0.93969, 0, 0.34202, 0, 1, 0, -0.34202, 0, 0.93969, -4.100, 0, -8.550)
+
+[node name="Shape" type="CollisionShape3D" parent="BarrelABody"]
+transform = Transform3D(1.00000, 0, 0.00000, 0, 1, 0, -0.00000, 0, 1.00000, 0.000, 0.475, 0.000)
+shape = SubResource("b1")
+
+[node name="BarrelB" parent="." instance=ExtResource("m1")]
+transform = Transform3D(0.17365, 0, 0.98481, 0, 1.0, 0, -0.98481, 0, 0.17365, -4.950, 0, -8.350)
+
+[node name="BarrelBBody" type="StaticBody3D" parent="."]
+transform = Transform3D(0.17365, 0, 0.98481, 0, 1, 0, -0.98481, 0, 0.17365, -4.950, 0, -8.350)
+
+[node name="Shape" type="CollisionShape3D" parent="BarrelBBody"]
+transform = Transform3D(1.00000, 0, 0.00000, 0, 1, 0, -0.00000, 0, 1.00000, 0.000, 0.475, 0.000)
+shape = SubResource("b1")
+
+[node name="CrateA" parent="." instance=ExtResource("m3")]
+transform = Transform3D(0.97030, 0, 0.24192, 0, 1.0, 0, -0.24192, 0, 0.97030, -4.600, 0, -7.650)
+
+[node name="CrateABody" type="StaticBody3D" parent="."]
+transform = Transform3D(0.97030, 0, 0.24192, 0, 1, 0, -0.24192, 0, 0.97030, -4.600, 0, -7.650)
+
+[node name="Shape" type="CollisionShape3D" parent="CrateABody"]
+transform = Transform3D(1.00000, 0, 0.00000, 0, 1, 0, -0.00000, 0, 1.00000, 0.000, 0.375, 0.000)
+shape = SubResource("b0")
+
+[node name="BaleA" parent="." instance=ExtResource("m7")]
+transform = Transform3D(0.99756, 0, 0.06976, 0, 1.0, 0, -0.06976, 0, 0.99756, 3.500, 0, -8.500)
+
+[node name="BaleABody" type="StaticBody3D" parent="."]
+transform = Transform3D(0.99756, 0, 0.06976, 0, 1, 0, -0.06976, 0, 0.99756, 3.500, 0, -8.500)
+
+[node name="Shape" type="CollisionShape3D" parent="BaleABody"]
+transform = Transform3D(1.00000, 0, 0.00000, 0, 1, 0, -0.00000, 0, 1.00000, 0.000, 0.4, 0.000)
+shape = SubResource("b2")
+
+[node name="BaleB" parent="." instance=ExtResource("m7")]
+transform = Transform3D(0.97815, 0, -0.20791, 0, 1.0, 0, 0.20791, 0, 0.97815, 4.750, 0, -8.350)
+
+[node name="BaleBBody" type="StaticBody3D" parent="."]
+transform = Transform3D(0.97815, 0, -0.20791, 0, 1, 0, 0.20791, 0, 0.97815, 4.750, 0, -8.350)
+
+[node name="Shape" type="CollisionShape3D" parent="BaleBBody"]
+transform = Transform3D(1.00000, 0, 0.00000, 0, 1, 0, -0.00000, 0, 1.00000, 0.000, 0.4, 0.000)
+shape = SubResource("b2")
+
+[node name="BaleC" parent="." instance=ExtResource("m7")]
+transform = Transform3D(0.99027, 0, 0.13917, 0, 1.0, 0, -0.13917, 0, 0.99027, 4.100, 0.76, -8.450)
+
+[node name="Fence0" parent="." instance=ExtResource("m5")]
+transform = Transform3D(1.00000, 0, 0.00000, 0, 1.0, 0, -0.00000, 0, 1.00000, 5.550, 0, -4.700)
+
+[node name="Fence1" parent="." instance=ExtResource("m6")]
+transform = Transform3D(1.00000, 0, 0.00000, 0, 1.0, 0, -0.00000, 0, 1.00000, 7.550, 0, -4.700)
+
+[node name="FenceBody2" type="StaticBody3D" parent="."]
+transform = Transform3D(1.00000, 0, 0.00000, 0, 1, 0, -0.00000, 0, 1.00000, 7.550, 0, -4.700)
+
+[node name="Shape" type="CollisionShape3D" parent="FenceBody2"]
+transform = Transform3D(1.00000, 0, 0.00000, 0, 1, 0, -0.00000, 0, 1.00000, 0.000, 0.475, 0.000)
+shape = SubResource("b5")
+
+[node name="Fence2" parent="." instance=ExtResource("m5")]
+transform = Transform3D(0.00000, 0, -1.00000, 0, 1.0, 0, 1.00000, 0, 0.00000, 5.550, 0, -10.700)
+
+[node name="Fence3" parent="." instance=ExtResource("m6")]
+transform = Transform3D(0.00000, 0, -1.00000, 0, 1.0, 0, 1.00000, 0, 0.00000, 5.550, 0, -8.700)
+
+[node name="Fence4" parent="." instance=ExtResource("m5")]
+transform = Transform3D(0.00000, 0, -1.00000, 0, 1.0, 0, 1.00000, 0, 0.00000, 5.550, 0, -6.700)
+
+[node name="FenceBody5" type="StaticBody3D" parent="."]
+transform = Transform3D(0.00000, 0, -1.00000, 0, 1, 0, 1.00000, 0, 0.00000, 5.550, 0, -7.700)
+
+[node name="Shape" type="CollisionShape3D" parent="FenceBody5"]
+transform = Transform3D(1.00000, 0, 0.00000, 0, 1, 0, -0.00000, 0, 1.00000, 0.000, 0.475, 0.000)
+shape = SubResource("b6")
+
+[node name="Fence5" parent="." instance=ExtResource("m6")]
+transform = Transform3D(0.00000, 0, -1.00000, 0, 1.0, 0, 1.00000, 0, 0.00000, 9.550, 0, -10.700)
+
+[node name="Fence6" parent="." instance=ExtResource("m5")]
+transform = Transform3D(0.00000, 0, -1.00000, 0, 1.0, 0, 1.00000, 0, 0.00000, 9.550, 0, -8.700)
+
+[node name="Fence7" parent="." instance=ExtResource("m6")]
+transform = Transform3D(0.00000, 0, -1.00000, 0, 1.0, 0, 1.00000, 0, 0.00000, 9.550, 0, -6.700)
+
+[node name="FenceBody8" type="StaticBody3D" parent="."]
+transform = Transform3D(0.00000, 0, -1.00000, 0, 1, 0, 1.00000, 0, 0.00000, 9.550, 0, -7.700)
+
+[node name="Shape" type="CollisionShape3D" parent="FenceBody8"]
+transform = Transform3D(1.00000, 0, 0.00000, 0, 1, 0, -0.00000, 0, 1.00000, 0.000, 0.475, 0.000)
+shape = SubResource("b6")
+
+[node name="Fence8" parent="." instance=ExtResource("m5")]
+transform = Transform3D(1.00000, 0, 0.00000, 0, 1.0, 0, -0.00000, 0, 1.00000, 5.550, 0, -10.700)
+
+[node name="Fence9" parent="." instance=ExtResource("m6")]
+transform = Transform3D(1.00000, 0, 0.00000, 0, 1.0, 0, -0.00000, 0, 1.00000, 7.550, 0, -10.700)
+
+[node name="FenceBody10" type="StaticBody3D" parent="."]
+transform = Transform3D(1.00000, 0, 0.00000, 0, 1, 0, -0.00000, 0, 1.00000, 7.550, 0, -10.700)
+
+[node name="Shape" type="CollisionShape3D" parent="FenceBody10"]
+transform = Transform3D(1.00000, 0, 0.00000, 0, 1, 0, -0.00000, 0, 1.00000, 0.000, 0.475, 0.000)
+shape = SubResource("b5")
+
+[node name="PenPost" parent="." instance=ExtResource("m4")]
+transform = Transform3D(1.00000, 0, 0.00000, 0, 1.0, 0, -0.00000, 0, 1.00000, 9.550, 0, -4.700)
+
+[node name="Fence10" parent="." instance=ExtResource("m5")]
+transform = Transform3D(1.00000, 0, 0.00000, 0, 1.0, 0, -0.00000, 0, 1.00000, -9.600, 0, -10.600)
+
+[node name="Fence11" parent="." instance=ExtResource("m6")]
+transform = Transform3D(1.00000, 0, 0.00000, 0, 1.0, 0, -0.00000, 0, 1.00000, -7.600, 0, -10.600)
+
+[node name="FenceBody12" type="StaticBody3D" parent="."]
+transform = Transform3D(1.00000, 0, 0.00000, 0, 1, 0, -0.00000, 0, 1.00000, -7.600, 0, -10.600)
+
+[node name="Shape" type="CollisionShape3D" parent="FenceBody12"]
+transform = Transform3D(1.00000, 0, 0.00000, 0, 1, 0, -0.00000, 0, 1.00000, 0.000, 0.475, 0.000)
+shape = SubResource("b5")
+
+[node name="BackPost" parent="." instance=ExtResource("m4")]
+transform = Transform3D(1.00000, 0, 0.00000, 0, 1.0, 0, -0.00000, 0, 1.00000, -5.600, 0, -10.600)
+
+[node name="Trough" parent="." instance=ExtResource("m8")]
+transform = Transform3D(0.99452, 0, 0.10453, 0, 1.0, 0, -0.10453, 0, 0.99452, 6.800, 0, -5.500)
+
+[node name="PenBale" parent="." instance=ExtResource("m7")]
+transform = Transform3D(0.34202, 0, 0.93969, 0, 1.0, 0, -0.93969, 0, 0.34202, 8.500, 0, -9.600)
+
+[node name="Sheep" parent="." instance=ExtResource("m9")]
+transform = Transform3D(0.78801, 0, -0.61566, 0, 1.0, 0, 0.61566, 0, 0.78801, 7.700, 0, -7.200)
+
+[node name="Lamb" parent="." instance=ExtResource("m9")]
+transform = Transform3D(0.46281, 0, 0.55155, 0, 0.72, 0, -0.55155, 0, 0.46281, 6.700, 0, -9.200)
+
+[node name="PenInside" type="StaticBody3D" parent="."]
+transform = Transform3D(1.00000, 0, 0.00000, 0, 1, 0, -0.00000, 0, 1.00000, 7.550, 0, -7.700)
+
+[node name="Shape" type="CollisionShape3D" parent="PenInside"]
+transform = Transform3D(1.00000, 0, 0.00000, 0, 1, 0, -0.00000, 0, 1.00000, 0.000, 0.25, 0.000)
+shape = SubResource("b4")

@@ -7,3 +7,12 @@ builds/
 /assets_src/
 .tmp/
 /chickensoft_mascot.glb.import
+*.blend1
+__pycache__/
+.claude/
+# Secrets and signing keys: this repository is public
+.env
+.env.*
+!.env.example
+*.keystore
+*.jks
