@@ -123,7 +123,7 @@ Not finished: the Hunter is still a placeholder, the pond is flat blue, and whea
 Failures met on the way: the hunter suite failed in several runs with varying checks. Causes were tests placing him across a fence, using a worm inside the yard, and measuring by
 wall clock, plus one game flaw: he counted as off-screen when only his icon was cut off, so he would walk up without a warning. All fixed.
 One `controls` run also failed the held-finger check because the chicken ran into scenery; that test now uses open ground.
-The old "pause click just after Play again" flake did not reappear, but its cause is still unknown.
+The old "pause click just after Play again" flake came back later that day and was traced: real mouse movement over the test window cancels a simulated click. The test is at fault, not the pause button.
 
 ## 9. Still open
 

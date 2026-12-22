@@ -16,7 +16,7 @@ Our development tracker. Update the row in the same change as the work.
 | Hunter AI | Tested | Six states, sight cone, off-screen fairness | Pathfinding if the map gets denser; balance |
 | Hiding patches | Tested | Eight placed patches | A cue that the player is hidden |
 | Collision | Tested | Sliding movement; worms avoid solid areas | None known |
-| Pause | Tested | Button, Esc and back | Android back button on a device; one [rare unexplained test failure](GAMEPLAY_LOGIC.md#pause) |
+| Pause | Tested | Button, Esc and back | Try the Android back button on a device |
 
 ## Implemented but needing polish
 

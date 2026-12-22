@@ -89,4 +89,5 @@ Steps, naming and warnings are in the [art pipeline guide](../art_src/README.md)
 
 - Modes: `controls`, `fairness`, `gameplay`, `hunter`, `ui`, or `all`. **`all` does not include `ui`**; run that separately.
 - The exit code is 1 if any check fails.
+- **Keep your mouse still while a test window is open.** Real mouse movement during a simulated click cancels that click, so `ui` checks can fail for no fault in the game.
 - Gang mode has its own checks, which run without a window: `--headless --fixed-fps 60 --path . --script res://experiments/gang/test_gang.gd -- checks`.

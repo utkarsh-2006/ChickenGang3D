@@ -100,7 +100,7 @@ Planned features are in the [game design](GDD_v2.md), and file responsibilities 
 - **What:** Esc, the Android back button or the on-screen button pauses. Esc, back or "Keep playing" resumes.
 - **How:** the whole scene tree is paused. The pause listener keeps running so it can resume.
 - **Status:** tested on desktop. The back button has not been tried on a device.
-- **Limits:** the game does not pause itself when its window loses focus. A click on pause straight after Play again failed twice in early test runs; it has not recurred, and the cause is unknown.
+- **Limits:** the game does not pause itself when its window loses focus.
 
 ## Game over
 There is none, by design. A run ends only by winning or closing the game.

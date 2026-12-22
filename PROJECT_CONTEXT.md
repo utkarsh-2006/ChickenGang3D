@@ -165,8 +165,8 @@ and not in a normal run.
 **Last result (2026-12-22):** controls 31, fairness 14, hunter 48, gameplay 10, ui 16, all passed, run mode by mode.
 
 ### What the tests do not prove
-- **Pause click just after Play again.** One `ui` run failed this check *after* the script's reload-timing fix. The next four `ui` runs and both full
-  runs passed. The cause was not found, so treat it as an open, rare flake that could be in the test or the game.
+- **Occasional failed clicks in `ui` runs** come from the real mouse moving over the test window during a simulated click (traced on 2026-12-22).
+  Leave the mouse alone while testing, and re-run before suspecting the game.
 - **Fun, difficulty and readability** have not been judged by any player, and nothing has been measured on a phone.
 
 ## 8. What we did
