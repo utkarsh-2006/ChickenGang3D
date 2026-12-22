@@ -78,7 +78,7 @@ Planned features are in the [game design](GDD_v2.md), and file responsibilities 
 - **What:** decides when he spots, loses and catches the chicken.
 - **How:** he notices within 9 m, inside a cone of about 70 degrees to each side, with a clear line of sight. While chasing he sees up to 14 m in any direction. A catch needs him within 1.05 m and able to see the chicken.
 - **Fairness:** the "!" warning never starts while he is off-screen. `scripts/hunter_marker.gd` shows an edge marker whenever he is a threat out of view.
-- **Status:** tested. No off-screen warnings in 67 test encounters.
+- **Status:** tested. None of 61 measured warnings began off-screen.
 - **Limits:** there is one Hunter and one difficulty.
 
 ## Hiding patches
