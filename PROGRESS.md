@@ -1,11 +1,11 @@
 # Progress log
+Dated history, oldest first. For the current state see `docs/IMPLEMENTATION_STATUS.md`.
 - 2026-12-18: Planning done (see docs/GDD_v2.md). Decisions: ages 7+, Android first, free + parent-gated IAP, Godot 4, free CC0 assets.
 - 2026-12-18: M0 project written: touch-move chicken (Chickensoft mascot, CC BY), greybox farm with Kenney Nature Kit props, 10 worms,
   HUD counter, pause, win + play again. NOT yet run in Godot - needs first test.
 - Known placeholders: barn is a red box; no Hunter yet; no house/silo/animals; no audio.
 - Next: run in Godot, fix issues, tune chicken scale/facing (player.gd TARGET_HEIGHT, MODEL_YAW_OFFSET), then Android export test.
-- 2026-12-18 (first real run): Godot 4.6.2 found at `D:\Godot_v4.6.2-stable_win64.exe\Godot_v4.6.2-stable_win64_console.exe`
-  (also 4.5.1 in `D:\Utkarsh\Godot_v4.5.1-stable_win64.exe\`). Imported + ran headless: **0 script/scene errors, exit 0**. Then drove the real
+- 2026-12-18 (first real run): Godot 4.6.2. Imported + ran headless: **0 script/scene errors, exit 0**. Then drove the real
   windowed game with `tools/qa.gd` (see below). Verified: chicken faces its movement direction (MODEL_YAW_OFFSET = 0 is correct, beak = model +Z),
   mouse-hold moves it (emulated touch), worms collect and the counter updates, pause overlay + resume, win overlay + Play again (resets to 0/10).
   Fixes made:
@@ -47,4 +47,23 @@
     The two patch-edge checks (Hunter blocked, no catch at the edge) pass, but the Hunter never got near the patch (3.8 m), so they prove little.
 - 2026-12-22: Added `PROJECT_CONTEXT.md` (full handover document). Corrected the QA notes above. No game code changed.
 - 2026-12-22: Set up a local git repository (branch `main`, no remote) with `.gitattributes`; raw downloads and caches are ignored.
-- Next: Phase B in `docs/ROADMAP.md` (map and art pass). Android export is deferred until Phases B-D feel playable.
+- 2026-12-22: Full audit written: `docs/AUDIT_2026-12-22.md` (images in `docs/audit/`). No game code changed. Main measurements:
+  - Bot steering by touch won 20/20 runs in 17-69 s (median about 30 s; GDD wants 2-4 min). Banking once beat banking often (25 s vs 36 s).
+  - About 1M triangles drawn per frame; ten worms are 379k of the 466k source triangles (default high-detail spheres).
+  - Bugs found, NOT fixed: (1) after a catch, a finger still held down is ignored until lifted; (2) Esc pauses but does not resume.
+  - The Hunter often notices or chases while off-screen (16 of 20 runs). The barn roof is never visible from the yard.
+  - Patch edges now verified directly: chicken just inside was never caught (8/8); Hunter stopped at the edge (6/6 clear approaches).
+  - Blender is not installed. Godot-only test: scripted barn convincing, scripted sheep not good enough.
+- 2026-12-22 (audit work, branch `audit-improvements`): details and numbers in `docs/AUDIT_FOLLOWUP_2026-12-22.md`.
+  - Fixed: held finger after a catch; Esc resumes; dropped worms no longer re-collected during the slide; no more sticking on walls and corners.
+  - Worms 378,880 -> 22,720 triangles. Yard view draws 151,631 with the new art, was 946,720 (shadows included).
+  - Hunter never starts his warning off-screen; an edge marker shows him when he is a threat out of view. Range and speeds unchanged.
+  - Barn moved north; the camera tilts back near the yard so the whole barn shows. Patches and orchard are placed by hand.
+  - Blender 5.2.6 LTS (Microsoft Store). First models: sheep with grazing, barn, coop, fences, yard props. Pipeline: `art_src/README.md`.
+  - Barn yard dressed in the real game, with new ground, grass and lighting. Edit it in `scenes/barn_yard.tscn`.
+  - Gang prototype in `experiments/gang/` (separate; the win rule is unchanged). Promising, not proven.
+  - QA: controls 31, fairness 14, hunter 48, gameplay 10, ui 16, gang 13, all passing. Bots won 40 of 40. No human playtest, no phone test.
+- 2026-12-22 (team handover): published to GitHub. New: `README.md`, `docs/PROJECT_BRIEF.md`, `GAMEPLAY_LOGIC.md`, `ARCHITECTURE.md`, `IMPLEMENTATION_STATUS.md`,
+  `BACKEND_HANDOFF.md`, `TEAM_WORKFLOW.md` (all in `docs/` except the README). No gameplay changes, and no backend work started.
+- Next: settle the first decisions in `docs/BACKEND_HANDOFF.md`, play both modes with children, then the Hunter model and a phone build.
+- Earlier next step (done): owner decisions listed at the end of the audit. Its proposed order (repair, prove the fun, prove the look) differs from `docs/ROADMAP.md`.

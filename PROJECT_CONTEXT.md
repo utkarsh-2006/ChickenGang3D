@@ -1,9 +1,11 @@
 # Chicken Gang 3D: Project Context
 
-Snapshot: 2026-12-22. This file is a full handover: what the game is, what exists, how it works, what we did, what is
-unproven, and what comes next. Read it first if you are new to the project (person or AI assistant).
+Snapshot: 2026-12-22. Background: how the design evolved, decisions, asset quirks and history.
+New here? Start with the [project brief](docs/PROJECT_BRIEF.md). Current behaviour is in [gameplay logic](docs/GAMEPLAY_LOGIC.md), code layout in
+[architecture](docs/ARCHITECTURE.md), progress in [implementation status](docs/IMPLEMENTATION_STATUS.md), responsibilities in
+[team workflow](docs/TEAM_WORKFLOW.md), and server plans in the [backend handoff](docs/BACKEND_HANDOFF.md).
 
-If documents disagree, trust them in this order: the code, `PROGRESS.md`, `docs/ROADMAP.md`, `docs/GDD_v2.md`, then the v1 concept.
+If documents disagree, trust them in this order: the code, `docs/GAMEPLAY_LOGIC.md`, `PROGRESS.md`, `docs/ROADMAP.md`, `docs/GDD_v2.md`, then the v1 concept.
 
 ## 1. At a glance
 
@@ -16,7 +18,7 @@ If documents disagree, trust them in this order: the code, `PROGRESS.md`, `docs/
 | Engine | Godot 4.6.2, GDScript, Mobile renderer |
 | Status | Playable prototype on desktop. Never exported to or tested on a phone. |
 | Current phase | Phase B, map and art pass (`docs/ROADMAP.md`) |
-| Version control | Local git repository, branch `main`. No remote, so there is no off-machine backup yet. |
+| Version control | GitHub: `utkarsh-2006/ChickenGang3D` (public). `main` holds the current game. The original prototype is the first commit, `Initial commit`. |
 
 ## 2. How the design evolved
 
@@ -32,6 +34,7 @@ no game over, no timer pressure, one-finger control, funny rather than scary, an
 - Build the full game and test inside Godot first. Phone testing is deliberately deferred until Phases B to D feel playable.
 - To manage that risk, check designs in a phone-sized landscape preview (about 19.5:9). That preview mode is not built yet.
 - The Hunter stays a placeholder capsule for now.
+- Blender 5.2 LTS makes the animals and buildings (`art_src/README.md`). The gang mode stays a separate experiment until people have played it.
 
 ### Open questions (GDD section 11)
 - Final name and trademark check ("Chicken Gang" may already be in use).
@@ -40,24 +43,25 @@ no game over, no timer pressure, one-finger control, funny rather than scary, an
 
 ## 3. Running it
 
-Godot is installed at `D:\Godot_v4.6.2-stable_win64.exe\` (that is a folder). It holds the normal exe and a `_console.exe` that prints logs.
-4.5.1 is also on the machine, under `D:\Utkarsh\`. Use 4.6.2: the project file now carries the 4.6 tag.
+Use Godot 4.6.2. The Windows download holds the normal exe and a `_console.exe` that prints logs. Run these from the project folder.
 
 Run the game:
 
 ```powershell
-& "D:\Godot_v4.6.2-stable_win64.exe\Godot_v4.6.2-stable_win64.exe" --path "D:\Utkarsh\self projects\ChickenGang3D"
+& "<path to Godot exe>" --path .
 ```
 
 Open the editor (then press F5 to play):
 
 ```powershell
-& "D:\Godot_v4.6.2-stable_win64.exe\Godot_v4.6.2-stable_win64.exe" --editor --path "D:\Utkarsh\self projects\ChickenGang3D"
+& "<path to Godot exe>" --editor --path .
 ```
 
 If the project is missing from Godot's project list, click **Import** and choose `project.godot`.
 
-**Controls:** hold the left mouse button (or a finger) and the chicken runs toward it. Esc or the top-right button pauses.
+**Controls:** hold the left mouse button (or a finger) and the chicken runs toward it. Esc or the top-right button pauses and resumes.
+
+**Gang experiment:** open `experiments/gang/gang.tscn` and press F6.
 
 ## 4. How the game plays today
 
@@ -74,6 +78,7 @@ Coins reset on Play again. There is no save system and nothing to spend them on 
 | State | Icon | What happens | Leaves when |
 |---|---|---|---|
 | PATROL | none | Walks between random points at 2.4 m/s | It notices the chicken |
+| SUSPICIOUS | none | Saw the chicken from off-screen: walks over at 3.4 m/s, no warning yet | On screen: notice. After 5 s: patrol |
 | NOTICE | yellow `!` | Stands and stares; the chicken can still run | After 1.0 s: chase if still visible, otherwise patrol |
 | CHASE | red `!` | Runs at 6.3 m/s | A catch, 6.0 s of chasing, or 1.5 s without seeing the chicken |
 | GAVE_UP | `?` | Stands for 1.5 s | Patrol, with a 3 s cool-down before noticing again |
@@ -81,7 +86,7 @@ Coins reset on Play again. There is no save system and nothing to spend them on 
 
 - **To notice**, it needs the chicken within 9 m, inside a cone of about 140 degrees, with clear line of sight. While chasing it tracks up to 14 m.
 - **Line of sight** is blocked by solid props (barn, trees, rocks) and by hiding patches.
-- **Hiding patches:** up to 8 wheat patches, radius 1.8 m. A chicken inside is invisible and cannot be caught. The Hunter is physically blocked from entering.
+- **Hiding patches:** 8 hand-placed wheat patches, radius 1.8 m. A chicken inside is invisible and cannot be caught. The Hunter is physically blocked from entering.
 - **Caught:** `butt_slide` animation with dizzy stars for 2.2 s, then 2 s of blinking safety. Nothing pauses and there is no game over.
 
 ### Tuning values
@@ -98,11 +103,11 @@ Coins reset on Play again. There is no save system and nothing to spend them on 
 | Hiding patch radius | 1.8 m | `main.gd` `HIDE_RADIUS` |
 | Farm size | 48 x 36 m | `main.gd` `ARENA` |
 | Prop scale | 2.0 | `main.gd` `PROP_SCALE` |
-| Camera | 55 degree tilt, 45 FOV | `main.gd` `_ready`, `CAM_OFFSET` |
+| Camera | 55 degree tilt, 45 FOV; 41 degrees near the yard | `main.gd` `CAM_*`, `YARD_CAM_*` |
 
 ## 5. Code map
 
-`scenes/main.tscn` is a single node running `main.gd`. **Everything else is built in code**, so the farm looks empty in the
+`scenes/main.tscn` is a single node running `main.gd`. **Everything else is built in code**, except the barn yard (`scenes/barn_yard.tscn`, editable), so the farm looks empty in the
 editor's 3D view until you press Play.
 
 | File | Job |
@@ -113,6 +118,12 @@ editor's 3D view until you press Play.
 | `scripts/worm.gd` | Collectible worm. Emits `collected`. `drop_to()` pops it out in an arc. |
 | `scripts/worm_icon.gd`, `scripts/coin_icon.gd` | HUD icons drawn in code. |
 | `assets/chicken/chicken.gdshader` | Recolours the chicken (see section 6). |
+| `scripts/barn_yard.gd` | Barn-yard scene: solid areas and sheep animation. |
+| `scripts/hunter_marker.gd` | Edge-of-screen marker for the Hunter. |
+| `scripts/pause_input.gd` | Esc and back button, also while paused. |
+| `tools/perf.gd`, `tools/compare_sheep.gd` | Triangle and GPU measurements; sheep comparison. |
+| `experiments/gang/` | Gang prototype and its checks. |
+| `art_src/` | Blender sources and build scripts. |
 | `tools/qa.gd` | Automated play-through and checks (section 7). |
 
 **Catch flow:** the Hunter gets within 1.05 m, calls `player.get_caught()`, the player emits `caught`, and `main._on_player_caught()` drops the worms.
@@ -121,12 +132,13 @@ editor's 3D view until you press Play.
 so it walks through wheat and the Hunter never shoves it.
 
 **Other folders:** `docs/` design documents; `assets/` files the game uses; `assets_src/` raw downloads, hidden from Godot by
-`.gdignore`; `.tmp/` test output (git-ignored).
+`.gdignore` and not in the repository; `.tmp/` test output (git-ignored).
 
 ## 6. Assets, licences and quirks
 
 | Asset | Licence | Note |
 |---|---|---|
+| Sheep, barn, coop, yard props | Own work | Built by `art_src/` |
 | Kenney Nature Kit (36 models in use folder) | CC0 | No attribution needed |
 | Chickensoft Mascot, by Thibaud Goiffon (Tibo) | CC BY 4.0 (animations CC0) | **Attribution is required in an in-game credits screen, which does not exist yet** |
 
@@ -144,20 +156,17 @@ Record every new asset in `docs/CREDITS.md`. Places to look are in `docs/ASSETS_
 `tools/qa.gd` plays the real game in a window, saves screenshots and prints PASS or FAIL. It exits with code 1 on failure and takes about 3 minutes.
 
 ```powershell
-& "D:\Godot_v4.6.2-stable_win64.exe\Godot_v4.6.2-stable_win64_console.exe" --path "D:\Utkarsh\self projects\ChickenGang3D" --resolution 1280x720 --script res://tools/qa.gd -- res://.tmp/qa-out all
+& "<path to Godot console exe>" --path . --resolution 1280x720 --script res://tools/qa.gd -- res://.tmp/qa-out all
 ```
 
-Modes: `all`, `gameplay`, `hunter`, `ui`. "Unreferenced static string" and "leaked RID" lines at exit appear with these script runs
+Modes: `all` (everything except `ui`), `controls`, `fairness`, `gameplay`, `hunter`, `ui`. "Unreferenced static string" and "leaked RID" lines at exit appear with these script runs
 and not in a normal run.
 
-**Last result (2026-12-18):** 58 of 58 passed, on two runs with different random worm layouts. Not re-run since.
+**Last result (2026-12-22):** controls 31, fairness 14, hunter 48, gameplay 10, ui 16, all passed, run mode by mode.
 
 ### What the tests do not prove
-- **Hunter blocked by a patch, and no catch at the patch edge.** Both checks pass, but the Hunter only came within 3.8 m of the patch centre in the
-  logged run, so it never touched the 1.8 m patch. The code should handle both cases; the test needs to push the Hunter right up to the edge.
 - **Pause click just after Play again.** One `ui` run failed this check *after* the script's reload-timing fix. The next four `ui` runs and both full
   runs passed. The cause was not found, so treat it as an open, rare flake that could be in the test or the game.
-- **Worm collecting** is tested by teleporting the chicken onto worms, so reaching every worm on foot is not proven.
 - **Fun, difficulty and readability** have not been judged by any player, and nothing has been measured on a phone.
 
 ## 8. What we did
@@ -181,10 +190,13 @@ and not in a normal run.
 **Afterwards:** `docs/ROADMAP.md` was added with the agreed phase order. The project was opened in the 4.6.2 editor, which updated
 `project.godot` from the 4.3 tag to 4.6.
 
+**2026-12-22, audit work:** two control bugs, wall sticking, triangle cost, Hunter fairness, barn and camera, Blender pipeline, barn-yard art,
+gang prototype. See `docs/AUDIT_FOLLOWUP_2026-12-22.md`.
+
 ## 9. Known gaps
 
 **Placeholder or missing**
-- Barn is a red box. Hunter is a capsule. No house, silo, animals, fences or loop path.
+- Hunter is a capsule. No house or silo. Pond, wheat, rocks and trees do not match the new yard art yet.
 - No sound or music. The win screen is only text and a button.
 - No cue that the chicken is hidden while inside a patch.
 - No golden worms, upgrades, dash, magnet, collection book, quests, save system or credits screen.
@@ -193,8 +205,7 @@ and not in a normal run.
 - The Hunter has no pathfinding. It walks straight at its target and slides along walls.
 - Scenery and hiding patches use a fixed random seed, so they are the same each run. Worms and the Hunter's start position change each run.
 - The HUD does not yet account for phone cut-outs (safe area), which the GDD asks for.
-- `chickensoft_mascot.glb` in the project root duplicates the copy in `assets/chicken/`, and Godot imports both.
-- Git is local only. `assets_src/` and the raw downloads in the project root are not tracked, so keep a copy or re-download them.
+- `assets_src/` and the raw downloads in the owner's project folder are not in the repository. The game does not need them.
 
 ## 10. Roadmap
 
@@ -204,7 +215,7 @@ Full version in `docs/ROADMAP.md`. Order: B, C, D, E, then A, F, G.
 |---|---|
 | **B, now** | Real barn, house, silo, animals and Hunter model. One colour palette. Loop path, four distinct areas, fences, 8 deliberately placed patches, better lighting. Done when each area is readable at a glance in the phone-sized preview. |
 | C | Sound, music, collect and win effects, animation polish, UI restyle, first-play hint |
-| D | Coin economy, upgrades, collection book, daily quests, forgiving streak, achievements, saving. Playtests with ages 7+. |
+| D | Local saving, coin economy, upgrades, collection book, daily quests, forgiving streak, achievements. Playtests with ages 7+. |
 | E | Parent-gated IAP, privacy policy, age ratings, store materials |
 | A, deferred | Android export and on-device tuning |
 | F | Google Play closed testing |

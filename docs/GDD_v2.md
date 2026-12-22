@@ -1,5 +1,8 @@
 # Chicken Gang 3D — Game Design Document v2 (draft)
 
+**This is the intended design, and much of it is not built.** What the game does today: [gameplay logic](GAMEPLAY_LOGIC.md) and [implementation status](IMPLEMENTATION_STATUS.md).
+The folders and singletons in section 9 are plans; how they could connect to a server is in the [backend handoff](BACKEND_HANDOFF.md).
+
 Target: ages 7+, mobile first (Android, landscape), then Steam. Engine: Godot 4 (GDScript).
 Business model: free to play + optional parent-gated IAP. Healthy retention, no dark patterns.
 
@@ -27,6 +30,7 @@ upgrade your chicken, and fill a collection book. Short runs (2-4 min), always s
 ## 4. Hunter (7+ version)
 Readable, fair AI: patrol -> notice (exclamation icon, 1s warning) -> chase (slower than the upgraded chicken,
 slightly faster than the base chicken) -> give up after 6s. Hiding patches break line of sight.
+Fairness rule: the warning never starts while he is off-screen (he walks over first), and an edge marker shows him when he is a threat out of view.
 Funny, not scary: oversized hat, goofy animations, no violence.
 
 ## 5. Monetization (store-compliant for under-13 audiences)
@@ -39,7 +43,7 @@ Funny, not scary: oversized hat, goofy animations, no violence.
 
 ## 6. Controls & camera
 One-finger touch-and-hold, chicken moves toward the finger, large forgiving dead zone.
-Fixed-angle 3D camera (about 50 deg tilt), smooth follow, no player camera control.
+3D camera at 55 deg tilt, easing to 41 deg near the barn yard so the barn is visible. Smooth follow, no player camera control.
 Landscape, safe-area aware UI. Big worm icon + count; pause button; coin display.
 
 ## 7. World
