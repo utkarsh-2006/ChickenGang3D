@@ -1,0 +1,98 @@
+extends Area3D
+## A friendly worm. Touch it with the chicken to collect it.
+
+signal collected
+
+var _t := 0.0
+var _done := false
+var _dropping := false
+var _visual: Node3D
+
+func _ready() -> void:
+	collision_layer = 0
+	collision_mask = 1
+	var cs := CollisionShape3D.new()
+	var sh := SphereShape3D.new()
+	sh.radius = 0.95
+	cs.shape = sh
+	cs.position.y = 0.4
+	add_child(cs)
+
+	_visual = Node3D.new()
+	add_child(_visual)
+	var mat := StandardMaterial3D.new()
+	mat.albedo_color = Color("ff7d96")
+	mat.roughness = 0.4
+	mat.emission_enabled = true
+	mat.emission = Color("ff3d6a")
+	mat.emission_energy_multiplier = 0.25
+	var head_pos := Vector3.ZERO
+	for i in 6:
+		var m := SphereMesh.new()
+		var r := 0.2 - 0.016 * float(i)
+		m.radius = r
+		m.height = r * 2.0
+		var s := MeshInstance3D.new()
+		s.mesh = m
+		s.material_override = mat
+		var f := float(i) / 5.0
+		s.position = Vector3((f - 0.5) * 1.0, 0.3 + sin(f * PI) * 0.2, 0.0)
+		if i == 0:
+			head_pos = s.position
+		_visual.add_child(s)
+	var eye_mat := StandardMaterial3D.new()
+	eye_mat.albedo_color = Color.BLACK
+	for side in [-1.0, 1.0]:
+		var e := MeshInstance3D.new()
+		var em := SphereMesh.new()
+		em.radius = 0.045
+		em.height = 0.09
+		e.mesh = em
+		e.material_override = eye_mat
+		e.position = head_pos + Vector3(-0.08, 0.1, 0.12 * side)
+		_visual.add_child(e)
+
+	# Glowing ring so worms stand out from the ground.
+	var ring := MeshInstance3D.new()
+	var tm := TorusMesh.new()
+	tm.inner_radius = 0.6
+	tm.outer_radius = 0.74
+	ring.mesh = tm
+	ring.position.y = 0.04
+	var ring_mat := StandardMaterial3D.new()
+	ring_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	ring_mat.albedo_color = Color(1.0, 0.95, 0.5)
+	ring.material_override = ring_mat
+	add_child(ring)
+
+	_t = randf() * TAU
+	body_entered.connect(_on_body_entered)
+
+func _process(delta: float) -> void:
+	_t += delta
+	_visual.position.y = sin(_t * 3.0) * 0.08
+	_visual.rotation.y += delta * 1.2
+
+## Pops the worm from where it is to `target` in an arc; it can't be collected mid-air.
+func drop_to(target: Vector3) -> void:
+	_dropping = true
+	set_deferred("monitoring", false)
+	var from := position
+	var tw := create_tween()
+	tw.tween_method(func(t: float) -> void:
+		position = from.lerp(target, t) + Vector3(0.0, sin(t * PI) * 1.6, 0.0), 0.0, 1.0, 0.55)
+	tw.tween_callback(func() -> void:
+		position = target
+		_dropping = false
+		set_deferred("monitoring", true))
+
+func _on_body_entered(body: Node3D) -> void:
+	if _done or _dropping or not body.is_in_group("player"):
+		return
+	_done = true
+	set_deferred("monitoring", false)
+	collected.emit()
+	var tw := create_tween()
+	tw.tween_property(_visual, "scale", Vector3.ONE * 1.8, 0.12)
+	tw.tween_property(_visual, "scale", Vector3.ZERO, 0.15)
+	tw.tween_callback(queue_free)

@@ -1,0 +1,9 @@
+.godot/
+*.translation
+export_credentials.cfg
+builds/
+/kenney_nature-kit.zip
+/chickensoft_mascot.glb
+/assets_src/
+.tmp/
+/chickensoft_mascot.glb.import
